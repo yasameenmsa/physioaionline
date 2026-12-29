@@ -47,7 +47,6 @@ function applySecurityHeaders(res: NextResponse) {
       "form-action 'self'",
       "base-uri 'self'",
       "object-src 'none'",
-      "upgrade-insecure-requests",
     ].join('; ')
   );
   return res;
