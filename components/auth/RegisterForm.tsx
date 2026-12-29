@@ -11,7 +11,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import {Card, CardContent, CardDescription, CardFooter, CardHeader} from '@/components/ui/card';
 
 const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -94,7 +94,7 @@ export function RegisterForm() {
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
-        <CardTitle className="text-2xl">{t('title')}</CardTitle>
+        <h1 className="text-2xl font-semibold leading-none tracking-tight">{t('title')}</h1>
         <CardDescription>
           {t('description')}
         </CardDescription>

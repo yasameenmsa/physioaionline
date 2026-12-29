@@ -13,7 +13,9 @@
     "test:ui": "vitest --ui",
     "test:e2e": "playwright test",
     "seed": "tsx lib/seed.ts",
-    "seed:exam": "MONGODB_URI='mongodb://localhost:27017/physioaionline' tsx lib/seed-exam-questions.ts"
+    "seed:exam": "MONGODB_URI='mongodb://localhost:27017/physioaionline' tsx lib/seed-exam-questions.ts",
+    "questions:cleanup": "tsx scripts/cleanup-questions.ts",
+    "questions:fix-categories": "tsx scripts/fix-question-categories.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

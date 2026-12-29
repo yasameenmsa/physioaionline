@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import dynamic from 'next/dynamic';
 import { connectDB } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import News from '@/models/News';
+import { buildMetadata, normalizeLocale } from '@/lib/seo';
 import { Rss, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const NewsListClient = dynamic(
@@ -14,6 +16,23 @@ const NewsListClient = dynamic(
 interface PageProps {
   searchParams: Promise<{ tag?: string; page?: string }>;
   params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const isAr = normalizeLocale(locale) === 'ar';
+  return buildMetadata({
+    locale,
+    path: '/news',
+    title: isAr ? 'الأخبار | PhysioAI' : 'Physiotherapy News | PhysioAI',
+    description: isAr
+      ? 'آخر أخبار ومستجدات العلاج الطبيعي في فلسطين: محاضرات، فعاليات، وفرص مهنية.'
+      : 'Physiotherapy news and updates from Palestine: lectures, events, clinical insights and professional opportunities.',
+  });
 }
 
 export default async function NewsPage({ searchParams, params }: PageProps) {

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { Calendar, Eye, Tag } from 'lucide-react';
 
 interface NewsCardProps {
@@ -51,11 +52,13 @@ export function NewsCard({
       className="group block rounded-lg border bg-card hover:shadow-md transition-shadow overflow-hidden"
     >
       {imageUrl && (
-        <div className="aspect-video w-full overflow-hidden bg-muted">
-          <img
+        <div className="relative aspect-video w-full overflow-hidden bg-muted">
+          <Image
             src={imageUrl}
             alt={displayTitle}
-            className="h-full w-full object-cover transition-transform group-hover:scale-105"
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         </div>
       )}

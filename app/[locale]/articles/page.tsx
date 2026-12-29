@@ -1,4 +1,6 @@
 import { getTranslations } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { buildMetadata, normalizeLocale } from '@/lib/seo';
 import { connectDB } from '@/lib/db';
 import Article from '@/models/Article';
 import Category from '@/models/Category';
@@ -9,6 +11,23 @@ import { CategoryFilter } from './CategoryFilter';
 interface PageProps {
   searchParams: Promise<{ category?: string; search?: string; page?: string }>;
   params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const isAr = normalizeLocale(locale) === 'ar';
+  return buildMetadata({
+    locale,
+    path: '/articles',
+    title: isAr ? 'قاعدة المعرفة | PhysioAI' : 'Physiotherapy Knowledge Base | PhysioAI',
+    description: isAr
+      ? 'مقالات وأدلة سريرية قائمة على الأدلة في العلاج الطبيعي: الاختبارات الخاصة، التقييم، والبروتوكولات التأهيلية.'
+      : 'Evidence-based physiotherapy articles, clinical guides and special-test outlines for students and practitioners.',
+  });
 }
 
 export default async function ArticlesPage({ searchParams, params }: PageProps) {

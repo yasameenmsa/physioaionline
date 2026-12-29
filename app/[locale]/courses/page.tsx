@@ -1,8 +1,10 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { connectDB } from '@/lib/db';
 import { escapeRegex } from '@/lib/escape-regex';
 import { auth } from '@/lib/auth';
 import { getTranslations } from 'next-intl/server';
+import { buildMetadata, normalizeLocale } from '@/lib/seo';
 import Course from '@/models/Course';
 import { Plus, GraduationCap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -28,15 +30,35 @@ interface SearchParams {
   page?: string;
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const isAr = normalizeLocale(locale) === 'ar';
+  return buildMetadata({
+    locale,
+    path: '/courses',
+    title: isAr ? 'الكورسات | PhysioAI' : 'Physiotherapy Courses | PhysioAI',
+    description: isAr
+      ? 'كورسات علاج طبيعي مجانية مسجّلة: الميكانيكا الحيوية، جراحة العظام، والتمارين العلاجية وغيرها.'
+      : 'Free recorded physiotherapy courses — biomechanics, orthopedics, therapeutic exercise and more, taught by Yasmeen Awawdeh.',
+  });
+}
+
 export default async function CoursesPage({
   searchParams,
+  params: localeParams,
 }: {
   searchParams: Promise<SearchParams>;
+  params: Promise<{ locale: string }>;
 }) {
   const params = await searchParams;
+  const { locale } = await localeParams;
   const session = await auth();
-  const t = await getTranslations('courses.list');
-  const tc = await getTranslations('courses.categories');
+  const t = await getTranslations({ locale, namespace: 'courses.list' });
+  const tc = await getTranslations({ locale, namespace: 'courses.categories' });
   await connectDB();
 
   const category = params.category || '';

@@ -21,28 +21,101 @@
   },
   "landing": {
     "hero": {
-      "badge": "Palestinian Physiotherapy License Exam Prep",
-      "title": "Pass Your Physiotherapy Exam with",
-      "titleHighlight": "AI-Powered",
-      "titleSuffix": "Practice",
-      "description": "Master the Palestinian Physiotherapy Association licensing exam with our intelligent question bank. Get instant feedback, detailed explanations, and track your progress with personalized analytics.",
-      "ctaStart": "Start Practicing Free",
-      "ctaSamples": "Try Sample Questions",
-      "featureQuestions": "77+ Practice Questions",
-      "featureQuestionsDesc": "Real exam questions from past Palestinian licensing exams",
-      "featureProgress": "Track Progress",
-      "featureProgressDesc": "Monitor your improvement with detailed analytics",
-      "featureFeedback": "Instant Feedback",
-      "featureFeedbackDesc": "Learn from detailed explanations for every answer"
+      "badge": "Palestinian Physiotherapy Licensing Exam Prep",
+      "title": "Pass the Palestinian",
+      "titleHighlight": "Physiotherapy Licensing Exam",
+      "titleSuffix": "with confidence",
+      "description": "Practice with questions from past licensing exams, learn from detailed explanations, and track your progress by category — in Arabic and English.",
+      "ctaStart": "Start practicing free",
+      "ctaSamples": "Try sample questions",
+      "trust": [
+        "Free plan — no card required",
+        "Arabic & English",
+        "Explanation for every answer"
+      ],
+      "preview": {
+        "questionLabel": "Sample question",
+        "correctLabel": "Correct answer",
+        "explanationLabel": "Why it's correct",
+        "progressTitle": "Category accuracy",
+        "progressLabel": "Orthopedics",
+        "progressValue": "78%",
+        "questionsLabel": "Questions answered",
+        "questionsValue": "124",
+        "fallbackCategory": "Cardiopulmonary",
+        "fallbackQuestion": "A patient is immersed up to the neck in a therapeutic pool. While exercising this patient, the therapist should take into consideration the physiological effects of immersion. Which significant result might occur?",
+        "fallbackOptions": [
+          "Increased forced vital capacity",
+          "Increased expiratory reserve volume",
+          "Increased work of breathing",
+          "Decreased pulmonary blood flow"
+        ],
+        "fallbackCorrectIndex": "2",
+        "fallbackExplanation": "Immersion increases hydrostatic pressure on the thorax, which increases the work of breathing — so exercise intensity should be adapted accordingly."
+      }
     },
-    "knowledgeBase": {
-      "title": "Evidence-Based Knowledge Base",
-      "description": "Browse our growing collection of evidence-based physiotherapy articles, clinical guides, and rehabilitation protocols written by professionals.",
-      "cta": "Browse Knowledge Base"
+    "stats": {
+      "questions": "Practice questions",
+      "courses": "Free video courses",
+      "categories": "Exam categories",
+      "languages": "Arabic & English"
+    },
+    "features": {
+      "eyebrow": "Why PhysioAI",
+      "title": "Built for the Palestinian licensing exam",
+      "description": "Everything you need to prepare with structure — not scattered PDFs and guesswork.",
+      "items": {
+        "exam": {
+          "title": "Real past-exam questions",
+          "description": "Questions based on previous Palestinian physiotherapy licensing exams, organised by category."
+        },
+        "explanations": {
+          "title": "Detailed explanations",
+          "description": "Every answer comes with a clear explanation, so you learn the reasoning — not just the result."
+        },
+        "analytics": {
+          "title": "Progress that guides you",
+          "description": "See accuracy by category, daily streaks and answered questions so you know exactly what to review."
+        },
+        "bilingual": {
+          "title": "Arabic & English",
+          "description": "Switch languages at any time with a fully right-to-left Arabic interface."
+        }
+      },
+      "moreTitle": "More than a question bank",
+      "moreDescription": "Strengthen your clinical knowledge with free courses and evidence-based articles.",
+      "courses": {
+        "title": "Video courses",
+        "description": "Structured physiotherapy lectures — biomechanics, orthopedics, therapeutic exercise and more.",
+        "cta": "Browse courses"
+      },
+      "knowledge": {
+        "title": "Clinical knowledge base",
+        "description": "Evidence-based articles, clinical guides and special-test outlines written for physiotherapists.",
+        "cta": "Open knowledge base"
+      }
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "Three steps to exam readiness",
+      "steps": [
+        {
+          "title": "Create a free account",
+          "description": "Sign up in under a minute and get 5 practice questions every day."
+        },
+        {
+          "title": "Practise exam questions",
+          "description": "Answer questions by category or a random mix, then read the explanation for every answer."
+        },
+        {
+          "title": "Track your progress",
+          "description": "Follow your accuracy by category and focus your study time where it matters most."
+        }
+      ]
     },
     "sampleQuestions": {
-      "title": "Try Sample Questions",
-      "description": "Get a feel for our question bank with these sample questions from the exam",
+      "title": "Try sample questions",
+      "description": "Get a feel for the question bank with these sample questions from the exam",
       "category": "Category",
       "question": "Question",
       "of": "of",
@@ -50,14 +123,16 @@
       "incorrect": "Incorrect",
       "previous": "Previous",
       "next": "Next",
-      "prompt": "Want access to 77+ practice questions?",
-      "cta": "Start Free Practice"
+      "prompt": "Want access to the full question bank?",
+      "cta": "Start free practice"
     },
     "pricing": {
-      "title": "Simple, Transparent Pricing",
-      "description": "Choose the plan that fits your study needs. Upgrade or downgrade anytime.",
-      "footer": "All plans include access to our core question bank. Cancel anytime.",
-      "mostPopular": "Most Popular",
+      "title": "Simple, transparent pricing",
+      "description": "Start free today. Paid plans with unlimited practice are launching soon.",
+      "footer": "All plans include access to the core question bank. You can cancel anytime.",
+      "mostPopular": "Most popular",
+      "comingSoon": "Launching soon",
+      "plannedNote": "Paid plans are not available yet. Features listed for Premium and Pro are planned for launch.",
       "free": {
         "name": "Free",
         "price": "$0",
@@ -66,10 +141,10 @@
         "features": [
           "5 practice questions per day",
           "Basic progress tracking",
-          "Access to free sample questions",
-          "Community support"
+          "Sample questions without an account",
+          "Arabic & English interface"
         ],
-        "cta": "Start Free"
+        "cta": "Start free"
       },
       "premium": {
         "name": "Premium",
@@ -78,12 +153,11 @@
         "description": "Best for serious students",
         "features": [
           "Unlimited practice questions",
-          "Detailed performance analytics",
           "Progress tracking by category",
-          "Email support",
-          "Ad-free experience"
+          "Detailed performance analytics",
+          "Email support"
         ],
-        "cta": "Get Premium"
+        "cta": "Notify me"
       },
       "pro": {
         "name": "Pro",
@@ -92,52 +166,89 @@
         "description": "Maximum exam preparation",
         "features": [
           "Everything in Premium",
-          "Advanced analytics & insights",
           "Custom practice exams",
-          "Priority support",
-          "Early access to new questions",
-          "Exam simulation mode"
+          "Exam simulation mode",
+          "Priority support"
         ],
-        "cta": "Get Pro"
-      }
+        "cta": "Notify me"
+      },
+      "eyebrow": "Pricing"
     },
-    "waitlist": {
-      "title": "Join Our Waitlist",
-      "description": "Be the first to know when we launch and get exclusive early access discounts.",
+    "notify": {
+      "title": "Be first to know when Premium launches",
+      "description": "Leave your email and we'll let you know the moment paid plans open. No spam, ever.",
       "emailLabel": "Email address",
       "emailPlaceholder": "you@example.com",
-      "cta": "Join Waitlist",
-      "joining": "Joining...",
-      "success": "You're on the list! We'll notify you when we launch.",
-      "error": "Failed to join waitlist",
-      "privacy": "No spam, ever. Unsubscribe anytime.",
-      "invalidEmail": "Please enter a valid email address",
-      "somethingWentWrong": "Something went wrong"
+      "cta": "Notify me",
+      "joining": "Submitting...",
+      "success": "You're on the list! We'll email you when Premium launches.",
+      "error": "Could not save your email. Please try again.",
+      "privacy": "Unsubscribe at any time.",
+      "invalidEmail": "Please enter a valid email address.",
+      "somethingWentWrong": "Something went wrong. Please try again."
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Frequently asked questions",
+      "description": "Everything you need to know before you start.",
+      "items": [
+        {
+          "q": "Is PhysioAI the official licensing exam?",
+          "a": "No. PhysioAI is an independent study platform and is not affiliated with the Palestinian Physiotherapy Association. It is designed to help you prepare for the licensing exam with practice questions and detailed explanations."
+        },
+        {
+          "q": "Is it free to use?",
+          "a": "Yes. The free plan gives you 5 practice questions every day, progress tracking and access to sample questions. Paid plans with unlimited questions are launching soon."
+        },
+        {
+          "q": "Which language should I study in?",
+          "a": "Both. The interface and content are available in Arabic and English, and you can switch languages at any time."
+        },
+        {
+          "q": "Where do the questions come from?",
+          "a": "Questions are based on previous Palestinian physiotherapy licensing exams and are organised by exam category with an explanation for each answer."
+        },
+        {
+          "q": "Can I use it on my phone?",
+          "a": "Yes. PhysioAI works in any modern mobile browser, so you can practise between lectures or on the go."
+        },
+        {
+          "q": "How do I upgrade to a paid plan?",
+          "a": "Premium and Pro plans are being prepared. Leave your email in the pricing section and we will let you know as soon as they are available."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Ready to start preparing?",
+      "description": "Create a free account and answer your first questions in under a minute.",
+      "start": "Start practicing free",
+      "samples": "Browse sample questions"
     },
     "footer": {
-      "description": "AI-powered physiotherapy exam preparation for Palestinian licensing exams.",
-      "forStudents": "For Students",
-      "forProfessionals": "For Professionals",
+      "description": "An independent study platform for the Palestinian physiotherapy licensing exam: practice questions, explanations, courses and a clinical knowledge base.",
+      "colLearn": "Learn",
+      "colCareer": "Career & community",
+      "colContact": "Contact",
+      "forStudents": "For students",
+      "forProfessionals": "For professionals",
+      "links": {
+        "questions": "Practice questions",
+        "knowledgeBase": "Knowledge Base",
+        "courses": "Courses",
+        "workshops": "Workshops",
+        "news": "News",
+        "jobs": "Jobs",
+        "pricing": "Pricing"
+      },
+      "contact": {
+        "email": "Email us",
+        "linkedin": "LinkedIn",
+        "customPlan": "Custom & group plans"
+      },
+      "disclaimer": "Independent study platform — not affiliated with the Palestinian Physiotherapy Association.",
       "rights": "All rights reserved.",
       "madeWith": "Made with",
-      "by": "by",
-      "links": {
-        "footer": {
-          "questions": "Questions",
-          "pricing": "Pricing",
-          "features": "Features",
-          "knowledgeBase": "Knowledge Base",
-          "courses": "Courses",
-          "news": "News",
-          "jobs": "Jobs"
-        },
-        "social": {
-          "facebook": "Facebook",
-          "x": "X",
-          "linkedin": "LinkedIn",
-          "email": "Email"
-        }
-      }
+      "by": "by"
     }
   },
   "news": {
@@ -345,6 +456,16 @@
       "resend": "Resend email",
       "sending": "Sending...",
       "tip": "Didn't receive the email? Check your spam folder or make sure the email address is correct."
+    },
+    "shell": {
+      "eyebrow": "For the Palestinian physiotherapy licensing exam",
+      "title": "Study smarter, one question at a time.",
+      "description": "Practice exam-style questions, read detailed explanations and track your progress by category.",
+      "points": [
+        "5 free practice questions every day",
+        "Detailed explanation for every answer",
+        "Arabic & English interface"
+      ]
     }
   },
   "articles": {
@@ -686,7 +807,11 @@
         "easy": "Easy",
         "medium": "Medium",
         "hard": "Hard"
-      }
+      },
+      "bulkImport": "Bulk Import",
+      "bulkTitle": "Bulk Import Questions",
+      "bulkDescription": "Upload a CSV or JSON file to add many exam questions at once.",
+      "backToList": "Back to questions"
     },
     "articles": {
       "title": "Articles",

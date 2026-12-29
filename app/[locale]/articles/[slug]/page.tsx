@@ -1,10 +1,13 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { connectDB } from '@/lib/db';
 import { auth } from '@/lib/auth';
+import { buildMetadata, normalizeLocale, absoluteUrl, SITE_URL } from '@/lib/seo';
+import JsonLd from '@/components/seo/JsonLd';
 import Article from '@/models/Article';
 import UserModel from '@/models/User';
 import { formatDate, formatDateTime } from '@/lib/utils';
@@ -17,6 +20,44 @@ import { ArrowLeft, BookOpen, Eye, Clock, User, Hash, Pencil } from 'lucide-reac
 
 interface PageProps {
   params: Promise<{ slug: string; locale: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug, locale } = await params;
+  const isAr = normalizeLocale(locale) === 'ar';
+  try {
+    await connectDB();
+    const article = await Article.findOne({ slug, status: 'published' })
+      .select('title excerpt body imageUrl updatedAt publishedAt')
+      .lean();
+    if (article) {
+      const a = article as any;
+      const plainBody = String(a.body || '')
+        .replace(/[#*_>`\[\]()!-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const description = String(a.excerpt || plainBody || a.title).slice(0, 160);
+      const published = a.publishedAt || a.createdAt;
+      return buildMetadata({
+        locale,
+        path: `/articles/${slug}`,
+        title: `${a.title} | PhysioAI`,
+        description,
+        image: a.imageUrl || undefined,
+        type: 'article',
+        publishedTime: published ? new Date(published).toISOString() : undefined,
+        modifiedTime: a.updatedAt ? new Date(a.updatedAt).toISOString() : undefined,
+      });
+    }
+  } catch (error) {
+    console.error('article metadata failed', error);
+  }
+  return buildMetadata({
+    locale,
+    path: `/articles/${slug}`,
+    title: isAr ? 'مقال | PhysioAI' : 'Article | PhysioAI',
+    description: isAr ? 'مقال علاج طبيعي قائم على الأدلة.' : 'An evidence-based physiotherapy article.',
+  });
 }
 
 export default async function ArticlePage({ params }: PageProps) {
@@ -150,6 +191,21 @@ export default async function ArticlePage({ params }: PageProps) {
           </div>
         </div>
       </article>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: a.title,
+          description: a.excerpt || undefined,
+          image: a.imageUrl ? absoluteUrl(a.imageUrl) : undefined,
+          datePublished: a.publishedAt ? new Date(a.publishedAt).toISOString() : undefined,
+          dateModified: a.updatedAt ? new Date(a.updatedAt).toISOString() : undefined,
+          inLanguage: normalizeLocale(locale),
+          author: { '@type': 'Person', name: a.author?.name || 'Yasmeen Awawdeh' },
+          publisher: { '@type': 'Organization', name: 'PhysioAI.online', url: SITE_URL },
+          mainEntityOfPage: `${SITE_URL}/${normalizeLocale(locale)}/articles/${a.slug}`,
+        }}
+      />
     </div>
   );
 }

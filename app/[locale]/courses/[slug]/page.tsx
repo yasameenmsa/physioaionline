@@ -1,12 +1,49 @@
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import { auth } from '@/lib/auth';
 import { connectDB } from '@/lib/db';
+import { buildMetadata, normalizeLocale } from '@/lib/seo';
 import Course from '@/models/Course';
 import Progress from '@/models/Progress';
 import { CourseViewClient } from './CourseViewClient';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; locale: string }>;
+}): Promise<Metadata> {
+  const { slug, locale } = await params;
+  const isAr = normalizeLocale(locale) === 'ar';
+  try {
+    await connectDB();
+    const course = await Course.findOne({ slug, published: true }).select('title description image updatedAt').lean();
+    if (course) {
+      const c = course as any;
+      const description = String(c.description || '').replace(/\s+/g, ' ').slice(0, 160);
+      return buildMetadata({
+        locale,
+        path: `/courses/${slug}`,
+        title: `${c.title} | PhysioAI`,
+        description:
+          description ||
+          (isAr ? 'كورس علاج طبيعي مجاني مع محاضرات مسجّلة.' : 'A free physiotherapy course with recorded lectures.'),
+        image: c.image || undefined,
+        modifiedTime: c.updatedAt ? new Date(c.updatedAt).toISOString() : undefined,
+      });
+    }
+  } catch (error) {
+    console.error('course metadata failed', error);
+  }
+  return buildMetadata({
+    locale,
+    path: `/courses/${slug}`,
+    title: isAr ? 'كورس علاج طبيعي | PhysioAI' : 'Physiotherapy Course | PhysioAI',
+    description: isAr ? 'كورس علاج طبيعي مجاني مع محاضرات مسجّلة.' : 'A free physiotherapy course with recorded lectures.',
+  });
 }
 
 export default async function CourseViewPage({ params }: PageProps) {

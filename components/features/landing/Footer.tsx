@@ -1,121 +1,128 @@
 'use client';
 
 import { Link } from '@/i18n/routing';
-import { Mail, Linkedin } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { Activity, Mail, Linkedin } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
-const footerLinks: Record<string, { labelKey: string; href: string }[]> = {
-  forStudents: [
-    { labelKey: 'footer.questions', href: '/sample-questions' },
-    { labelKey: 'footer.knowledgeBase', href: '/articles' },
-    { labelKey: 'footer.pricing', href: '#pricing' },
-  ],
-  forProfessionals: [
-    { labelKey: 'footer.courses', href: '/courses' },
-    { labelKey: 'footer.features', href: '#features' },
-    { labelKey: 'footer.news', href: '/news' },
-    { labelKey: 'footer.jobs', href: '/jobs' },
-  ],
-};
+const learnLinks = [
+  { key: 'questions', href: '/sample-questions' },
+  { key: 'knowledgeBase', href: '/articles' },
+  { key: 'courses', href: '/courses' },
+  { key: 'workshops', href: '/workshops' },
+] as const;
 
-const socialLinks = [
-  { icon: XIcon, href: '#', labelKey: 'social.x' },
-  { icon: Linkedin, href: 'https://www.linkedin.com/in/yasmin-msa', labelKey: 'social.linkedin' },
-  { icon: Mail, href: 'mailto:yasmeenawawdehm@gmail.com', labelKey: 'social.email' },
-];
-
-function XIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  );
-}
+const careerLinks = [
+  { key: 'jobs', href: '/jobs' },
+  { key: 'news', href: '/news' },
+  { key: 'pricing', href: '/pricing' },
+] as const;
 
 export function Footer() {
   const t = useTranslations('landing.footer');
   const tl = useTranslations('landing.footer.links');
-  const locale = useLocale();
+  const tc = useTranslations('landing.footer.contact');
   const year = new Date().getFullYear();
 
   return (
     <footer className="border-t bg-muted/30">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid gap-8 md:grid-cols-4">
-          <div className="space-y-4">
-            <h3 className="text-lg font-bold text-primary">PhysioAI</h3>
-            <p className="text-sm text-muted-foreground">
-              {t('description')}
-            </p>
+      <div className="container-page py-12 sm:py-16">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr]">
+          <div className="max-w-sm space-y-4">
+            <Link href="/" className="flex items-center gap-2.5" aria-label="PhysioAI.online">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Activity className="h-5 w-5" strokeWidth={2.5} />
+              </span>
+              <span className="text-lg font-bold tracking-tight text-foreground">
+                Physio<span className="text-primary">AI</span>
+                <span className="font-normal text-muted-foreground">.online</span>
+              </span>
+            </Link>
+            <p className="text-sm leading-relaxed text-muted-foreground">{t('description')}</p>
+            <p className="text-xs leading-relaxed text-muted-foreground/80">{t('disclaimer')}</p>
           </div>
 
-          {footerLinks.forStudents.length > 0 && (
-            <div>
-              <h4 className="mb-4 font-semibold">{t('forStudents')}</h4>
-              <ul className="space-y-2 text-sm">
-                {footerLinks.forStudents.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {tl(link.labelKey)}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <div>
+            <h4 className="mb-4 text-sm font-semibold text-foreground">{t('colLearn')}</h4>
+            <ul className="space-y-2.5 text-sm">
+              {learnLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {tl(link.key)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-          {footerLinks.forProfessionals.length > 0 && (
-            <div>
-              <h4 className="mb-4 font-semibold">{t('forProfessionals')}</h4>
-              <ul className="space-y-2 text-sm">
-                {footerLinks.forProfessionals.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {tl(link.labelKey)}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <div>
+            <h4 className="mb-4 text-sm font-semibold text-foreground">{t('colCareer')}</h4>
+            <ul className="space-y-2.5 text-sm">
+              {careerLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {tl(link.key)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="mb-4 text-sm font-semibold text-foreground">{t('colContact')}</h4>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <a
+                  href="mailto:yasmeenawawdehm@gmail.com"
+                  className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <Mail className="h-4 w-4" />
+                  {tc('email')}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.linkedin.com/in/yasmin-msa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <Linkedin className="h-4 w-4" />
+                  {tc('linkedin')}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="mailto:yasmeenawawdehm@gmail.com?subject=Custom%20plan%20for%20PhysioAI"
+                  className="text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {tc('customPlan')}
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between border-t pt-8 sm:flex-row">
-          <p className="text-sm text-muted-foreground">
-            &copy; {year} PhysioAI.online. {t('madeWith')}{' '}
-            <span className="text-red-500">&hearts;</span> {t('by')}{' '}
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t pt-6 sm:flex-row">
+          <p className="text-xs text-muted-foreground sm:text-sm">
+            &copy; {year} PhysioAI.online. {t('rights')}
+          </p>
+          <p className="text-xs text-muted-foreground sm:text-sm">
+            {t('madeWith')} <span className="text-red-500">&hearts;</span> {t('by')}{' '}
             <a
-              href="https://tar-tech.my.canva.site/yasmin-msa"
+              href="https://www.linkedin.com/in/yasmin-msa"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary hover:underline font-medium"
+              className="font-medium text-foreground hover:text-primary hover:underline"
             >
-              Yasmin Awawdeh
+              Yasmeen Awawdeh
             </a>
-            . {t('rights')}
           </p>
-
-          <div className="mt-4 flex gap-4 sm:mt-0">
-            {socialLinks.map((link) => {
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.labelKey}
-                  href={link.href}
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                  aria-label={tl(link.labelKey)}
-                >
-                  <Icon className="h-5 w-5" />
-                </Link>
-              );
-            })}
-          </div>
         </div>
       </div>
     </footer>

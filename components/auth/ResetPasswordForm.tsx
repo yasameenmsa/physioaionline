@@ -11,7 +11,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import {Card, CardContent, CardDescription, CardFooter, CardHeader} from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export function ResetPasswordForm() {
@@ -118,7 +118,7 @@ export function ResetPasswordForm() {
           <div className="mx-auto mb-4">
             <XCircle className="h-16 w-16 text-destructive" />
           </div>
-          <CardTitle className="text-2xl">{t('invalidTitle')}</CardTitle>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight">{t('invalidTitle')}</h1>
         </CardHeader>
         <CardContent className="space-y-4">
           <Alert variant="destructive">
@@ -148,7 +148,7 @@ export function ResetPasswordForm() {
           <div className="mx-auto mb-4">
             <CheckCircle2 className="h-16 w-16 text-green-500" />
           </div>
-          <CardTitle className="text-2xl">{t('successTitle')}</CardTitle>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight">{t('successTitle')}</h1>
           <CardDescription>
             {t('successDescription')}
           </CardDescription>
@@ -170,7 +170,7 @@ export function ResetPasswordForm() {
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
-        <CardTitle className="text-2xl">{t('title')}</CardTitle>
+        <h1 className="text-2xl font-semibold leading-none tracking-tight">{t('title')}</h1>
         <CardDescription>
           {t('description')}
         </CardDescription>

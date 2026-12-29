@@ -1,6 +1,7 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
+import Image from 'next/image';
 import { Clock, BookOpen, BarChart3 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
@@ -35,10 +36,12 @@ export function CourseCard({ course }: CourseCardProps) {
     >
       <div className="aspect-video bg-muted relative overflow-hidden">
         {course.image ? (
-          <img
+          <Image
             src={course.image}
             alt={course.title}
-            className="h-full w-full object-cover group-hover:scale-105 transition-transform"
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="h-full w-full flex items-center justify-center text-muted-foreground">

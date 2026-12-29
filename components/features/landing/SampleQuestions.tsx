@@ -1,13 +1,20 @@
 'use client';
+
 import { Link } from '@/i18n/routing';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { CheckCircle2, XCircle, ChevronRight, ChevronLeft } from 'lucide-react';
+import {
+  CheckCircle2,
+  XCircle,
+  ChevronRight,
+  ChevronLeft,
+  Lightbulb,
+  BookOpen,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/utils';
 
-interface Question {
+export interface SampleQuestion {
   _id: string;
   questionText: string;
   options: string[];
@@ -19,15 +26,22 @@ interface Question {
   };
 }
 
-export function SampleQuestions() {
-  const [questions, setQuestions] = useState<Question[]>([]);
+interface SampleQuestionsProps {
+  initialQuestions?: SampleQuestion[];
+  hideHeader?: boolean;
+}
+
+export function SampleQuestions({ initialQuestions, hideHeader = false }: SampleQuestionsProps) {
+  const [questions, setQuestions] = useState<SampleQuestion[]>(initialQuestions || []);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialQuestions || initialQuestions.length === 0);
   const t = useTranslations('landing.sampleQuestions');
 
   useEffect(() => {
+    if (initialQuestions && initialQuestions.length > 0) return;
+
     fetch('/api/questions/sample?limit=5')
       .then((res) => res.json())
       .then((json) => {
@@ -39,36 +53,36 @@ export function SampleQuestions() {
         setQuestions(getFallbackQuestions());
       })
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (loading) {
     return (
-      <section id="sample-questions" className="py-20">
-        <div className="container mx-auto px-4">
+      <section id="sample-questions" className="scroll-mt-20 py-20 sm:py-24">
+        <div className="container-page">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="h-8 w-32 animate-pulse bg-muted rounded mx-auto mb-4" />
-            <div className="h-4 w-64 animate-pulse bg-muted rounded mx-auto mb-12" />
-            <Card>
-              <CardContent className="p-8">
-                <div className="h-6 w-3/4 animate-pulse bg-muted rounded mb-4" />
-                <div className="space-y-3">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="h-12 animate-pulse bg-muted rounded" />
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <div className="mx-auto mb-4 h-8 w-48 animate-pulse rounded-lg bg-muted" />
+            <div className="mx-auto mb-10 h-4 w-72 animate-pulse rounded bg-muted" />
+            <div className="rounded-2xl border bg-card p-6 text-start shadow-soft sm:p-8">
+              <div className="mb-4 h-5 w-40 animate-pulse rounded bg-muted" />
+              <div className="mb-6 h-6 w-3/4 animate-pulse rounded bg-muted" />
+              <div className="space-y-3">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="h-12 animate-pulse rounded-xl bg-muted" />
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
     );
   }
 
-  if (questions.length === 0) {
-    return null;
-  }
+  if (questions.length === 0) return null;
 
-  const items = questions;
+  const currentQuestion = questions[currentIndex];
+  const isCorrect = selectedAnswer === currentQuestion.correctAnswer;
+  const progress = ((currentIndex + 1) / questions.length) * 100;
 
   const handleAnswerSelect = (index: number) => {
     if (showExplanation) return;
@@ -76,59 +90,62 @@ export function SampleQuestions() {
     setShowExplanation(true);
   };
 
-  const handleNext = () => {
-    if (currentIndex < items.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-      setSelectedAnswer(null);
-      setShowExplanation(false);
-    }
+  const goTo = (index: number) => {
+    setCurrentIndex(index);
+    setSelectedAnswer(null);
+    setShowExplanation(false);
   };
-
-  const handlePrevious = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1);
-      setSelectedAnswer(null);
-      setShowExplanation(false);
-    }
-  };
-
-  const currentQuestion = items[currentIndex];
-  const isCorrect = selectedAnswer === currentQuestion?.correctAnswer;
 
   return (
-    <section id="sample-questions" className="py-20 bg-muted/50">
-      <div className="container mx-auto px-4">
+    <section id="sample-questions" className="scroll-mt-20 py-20 sm:py-24">
+      <div className="container-page">
         <div className="mx-auto max-w-3xl">
-          <div className="mb-12 text-center">
-            <h2 className="mb-4 text-3xl font-bold">{t('title')}</h2>
-            <p className="text-lg text-muted-foreground">
-              {t('description')}
-            </p>
-          </div>
+          {!hideHeader && (
+            <div className="mb-10 text-center">
+              <span className="section-eyebrow">
+                <BookOpen className="h-3.5 w-3.5" />
+                {t('question')} {currentIndex + 1} / {questions.length}
+              </span>
+              <h2 className="section-title mt-4">{t('title')}</h2>
+              <p className="section-lead">{t('description')}</p>
+            </div>
+          )}
 
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardDescription>
+          <div className="overflow-hidden rounded-2xl border bg-card shadow-lift">
+            {/* Progress bar */}
+            <div className="h-1 w-full bg-muted" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-primary transition-[width] duration-300"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+
+            <div className="p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                   {t('category')}: {currentQuestion.category.name}
-                </CardDescription>
-                <CardDescription>
+                </span>
+                <span className="text-xs font-medium text-muted-foreground">
                   {t('question')} {currentIndex + 1} {t('of')} {questions.length}
-                </CardDescription>
+                </span>
               </div>
-              <CardTitle className="text-xl">{currentQuestion.questionText}</CardTitle>
-            </CardHeader>
-            <CardContent>
+
+              <h3 className="mt-5 text-lg font-semibold leading-relaxed text-foreground sm:text-xl">
+                {currentQuestion.questionText}
+              </h3>
+
               {currentQuestion.imageUrl && (
-                <div className="mb-6 flex justify-center">
+                <div className="mt-5 flex justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={currentQuestion.imageUrl}
                     alt="Question illustration"
-                    className="max-w-full h-auto rounded-lg border max-h-64 object-contain"
+                    className="max-h-64 max-w-full rounded-xl border object-contain"
                   />
                 </div>
               )}
-              <div className="space-y-3">
+
+              <div className="mt-6 space-y-2.5" role="group" aria-label={t('question')}>
                 {currentQuestion.options.map((option, index) => {
                   const isSelected = selectedAnswer === index;
                   const isCorrectAnswer = index === currentQuestion.correctAnswer;
@@ -136,72 +153,108 @@ export function SampleQuestions() {
                   return (
                     <button
                       key={index}
+                      type="button"
                       onClick={() => handleAnswerSelect(index)}
                       disabled={showExplanation}
-                      className={`
-                        w-full rounded-lg border p-4 text-left transition-all
-                        ${
-                          showExplanation && isCorrectAnswer
-                            ? 'border-green-500 bg-green-50 text-green-900'
-                            : showExplanation && isSelected && !isCorrect
-                            ? 'border-red-500 bg-red-50 text-red-900'
-                            : isSelected
-                            ? 'border-primary bg-primary/10'
-                            : 'border-border bg-card hover:bg-muted'
-                        }
-                        ${showExplanation ? 'cursor-default' : 'cursor-pointer'}
-                      `}
+                      className={cn(
+                        'flex w-full items-start gap-3 rounded-xl border px-4 py-3.5 text-start text-sm leading-relaxed transition-all sm:text-[0.95rem]',
+                        showExplanation && isCorrectAnswer
+                          ? 'border-primary/50 bg-primary/[0.07] text-foreground'
+                          : showExplanation && isSelected && !isCorrect
+                          ? 'border-destructive/50 bg-destructive/[0.06] text-foreground'
+                          : showExplanation
+                          ? 'border-border bg-card text-muted-foreground opacity-70'
+                          : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent/50'
+                      )}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="flex-1">
-                          <span className="font-semibold me-2">{String.fromCharCode(65 + index)}.</span>
-                          {option}
-                        </span>
-                        {showExplanation && isCorrectAnswer && (
-                          <CheckCircle2 className="h-5 w-5 text-green-600" />
+                      <span
+                        className={cn(
+                          'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+                          showExplanation && isCorrectAnswer
+                            ? 'bg-primary text-primary-foreground'
+                            : showExplanation && isSelected && !isCorrect
+                            ? 'bg-destructive text-destructive-foreground'
+                            : 'border bg-background text-muted-foreground'
                         )}
-                        {showExplanation && isSelected && !isCorrect && (
-                          <XCircle className="h-5 w-5 text-red-600" />
-                        )}
-                      </div>
+                      >
+                        {String.fromCharCode(65 + index)}
+                      </span>
+                      <span className="min-w-0 flex-1">{option}</span>
+                      {showExplanation && isCorrectAnswer && (
+                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                      )}
+                      {showExplanation && isSelected && !isCorrect && (
+                        <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
+                      )}
                     </button>
                   );
                 })}
               </div>
 
               {showExplanation && (
-                <Alert className={`${isCorrect ? 'border-green-500' : 'border-red-500'} mt-6`}>
-                  <AlertDescription>
-                    <p className="font-semibold mb-2">
-                      {isCorrect ? t('correct') : t('incorrect')}
-                    </p>
-                    <p className="text-sm">{currentQuestion.explanation}</p>
-                  </AlertDescription>
-                </Alert>
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={cn(
+                    'mt-6 rounded-xl border p-4 sm:p-5',
+                    isCorrect
+                      ? 'border-primary/25 bg-primary/[0.06]'
+                      : 'border-destructive/25 bg-destructive/[0.05]'
+                  )}
+                >
+                  <p
+                    className={cn(
+                      'flex items-center gap-2 text-sm font-semibold',
+                      isCorrect ? 'text-primary' : 'text-destructive'
+                    )}
+                  >
+                    {isCorrect ? (
+                      <CheckCircle2 className="h-4 w-4" />
+                    ) : (
+                      <Lightbulb className="h-4 w-4" />
+                    )}
+                    {isCorrect ? t('correct') : t('incorrect')}
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-foreground/90">
+                    {currentQuestion.explanation}
+                  </p>
+                </div>
               )}
 
-              <div className="mt-6 flex items-center justify-between">
+              <div className="mt-7 flex items-center justify-between gap-3">
                 <Button
                   variant="outline"
-                  onClick={handlePrevious}
+                  onClick={() => goTo(currentIndex - 1)}
                   disabled={currentIndex === 0}
                 >
-                  <ChevronLeft className="me-2 h-4 w-4" />
-                  {t('previous', { default: 'Previous' })}
+                  <ChevronLeft className="me-1.5 h-4 w-4 rtl:rotate-180" />
+                  {t('previous')}
                 </Button>
-                <Button onClick={handleNext} disabled={currentIndex === questions.length - 1}>
-                  {t('next', { default: 'Next' })}
-                  <ChevronRight className="ms-2 h-4 w-4" />
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  {questions.map((q, i) => (
+                    <span
+                      key={q._id}
+                      className={cn(
+                        'h-1.5 rounded-full transition-all',
+                        i === currentIndex ? 'w-5 bg-primary' : 'w-1.5 bg-muted-foreground/30'
+                      )}
+                    />
+                  ))}
+                </div>
+                <Button
+                  onClick={() => goTo(currentIndex + 1)}
+                  disabled={currentIndex === questions.length - 1}
+                >
+                  {t('next')}
+                  <ChevronRight className="ms-1.5 h-4 w-4 rtl:rotate-180" />
                 </Button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           <div className="mt-8 text-center">
-            <p className="text-sm text-muted-foreground mb-4">
-              {t('prompt')}
-            </p>
-            <Button asChild>
+            <p className="mb-4 text-sm text-muted-foreground">{t('prompt')}</p>
+            <Button asChild size="lg">
               <Link href="/register">{t('cta')}</Link>
             </Button>
           </div>
@@ -211,33 +264,25 @@ export function SampleQuestions() {
   );
 }
 
-function getFallbackQuestions(): Question[] {
+function getFallbackQuestions(): SampleQuestion[] {
   return [
     {
       _id: '1',
       questionText: 'A complete medical history should be conducted how often?',
-      options: [
-        'Every visit',
-        'Only on the first visit',
-        'Every 6 months',
-        'Every year'
-      ],
+      options: ['Every visit', 'Only on the first visit', 'Every 6 months', 'Every year'],
       correctAnswer: 0,
-      explanation: 'A complete medical history should be conducted every visit to ensure any changes in the patient\'s condition are noted.',
-      category: { name: 'Clinical Practice' }
+      explanation:
+        'A complete medical history should be reviewed at every visit to capture changes in the patient’s condition.',
+      category: { name: 'Clinical Practice' },
     },
     {
       _id: '2',
       questionText: 'Which of the following is NOT a vital sign?',
-      options: [
-        'Blood pressure',
-        'Heart rate',
-        'Pain level',
-        'Hair color'
-      ],
+      options: ['Blood pressure', 'Heart rate', 'Pain level', 'Hair colour'],
       correctAnswer: 3,
-      explanation: 'Hair color is not a vital sign. The main vital signs are blood pressure, heart rate, respiratory rate, temperature, and pain level.',
-      category: { name: 'Assessment' }
-    }
+      explanation:
+        'Hair colour is not a vital sign. The main vital signs are blood pressure, heart rate, respiratory rate, temperature and pain.',
+      category: { name: 'Assessment' },
+    },
   ];
 }

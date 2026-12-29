@@ -7,11 +7,11 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle2, Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 const waitlistSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
+  email: z.string().email(),
 });
 
 type WaitlistFormValues = z.infer<typeof waitlistSchema>;
@@ -22,6 +22,7 @@ interface WaitlistFormProps {
 }
 
 export function WaitlistForm({ onSuccess, className }: WaitlistFormProps) {
+  const t = useTranslations('landing.notify');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -46,8 +47,7 @@ export function WaitlistForm({ onSuccess, className }: WaitlistFormProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(result.error || 'Failed to join waitlist');
@@ -56,62 +56,71 @@ export function WaitlistForm({ onSuccess, className }: WaitlistFormProps) {
       setSubmitStatus('success');
       reset();
       onSuccess?.();
-    } catch (error) {
+    } catch {
       setSubmitStatus('error');
-      setErrorMessage('Something went wrong');
+      setErrorMessage(t('error'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  if (submitStatus === 'success') {
+    return (
+      <div
+        className={`flex items-center justify-center gap-2.5 rounded-xl border border-primary/25 bg-primary/[0.07] px-4 py-3 text-sm font-medium text-foreground ${className || ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
+        {t('success')}
+      </div>
+    );
+  }
+
   return (
     <div className={className}>
-      {submitStatus === 'success' ? (
-        <Alert className="border-green-500 bg-green-50">
-          <CheckCircle2 className="h-4 w-4 text-green-600" />
-          <AlertDescription className="text-green-900">
-            You&apos;re on the list! We&apos;ll notify you when we launch.
-          </AlertDescription>
-        </Alert>
-      ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email address</Label>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex-1">
+            <Label htmlFor="notify-email" className="sr-only">
+              {t('emailLabel')}
+            </Label>
             <Input
-              id="email"
+              id="notify-email"
               type="email"
-              placeholder="you@example.com"
+              autoComplete="email"
+              placeholder={t('emailPlaceholder')}
               {...register('email')}
               disabled={isSubmitting}
               aria-invalid={errors.email ? 'true' : 'false'}
+              aria-describedby={errors.email ? 'notify-email-error' : undefined}
+              className="h-11 bg-background"
             />
-            {errors.email && (
-              <p className="text-sm text-red-500">{errors.email.message}</p>
-            )}
           </div>
-
-          {submitStatus === 'error' && (
-            <Alert variant="destructive">
-              <AlertDescription>{errorMessage}</AlertDescription>
-            </Alert>
-          )}
-
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
+          <Button type="submit" className="h-11 shrink-0 px-6" disabled={isSubmitting}>
             {isSubmitting ? (
               <>
                 <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                Joining...
+                {t('joining')}
               </>
             ) : (
-              'Join Waitlist'
+              t('cta')
             )}
           </Button>
+        </div>
 
-          <p className="text-xs text-center text-muted-foreground">
-            No spam, ever. Unsubscribe anytime.
+        {errors.email && (
+          <p id="notify-email-error" className="text-start text-xs text-destructive">
+            {t('invalidEmail')}
           </p>
-        </form>
-      )}
+        )}
+        {submitStatus === 'error' && (
+          <p className="text-start text-xs text-destructive" role="alert">
+            {errorMessage || t('somethingWentWrong')}
+          </p>
+        )}
+        <p className="text-start text-xs text-muted-foreground">{t('privacy')}</p>
+      </form>
     </div>
   );
 }

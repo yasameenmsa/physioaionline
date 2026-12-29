@@ -1,8 +1,11 @@
 import Link from 'next/link';
+import Image from 'next/image';
+import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { connectDB } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import Job from '@/models/Job';
+import { buildMetadata, normalizeLocale } from '@/lib/seo';
 import { Briefcase, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 
 interface PageProps {
@@ -17,6 +20,23 @@ const typeLabels: Record<string, string> = {
   contract: 'Contract',
   internship: 'Internship',
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const isAr = normalizeLocale(locale) === 'ar';
+  return buildMetadata({
+    locale,
+    path: '/jobs',
+    title: isAr ? 'وظائف العلاج الطبيعي | PhysioAI' : 'Physiotherapy Jobs in Palestine | PhysioAI',
+    description: isAr
+      ? 'وظائف وفرص عمل في العلاج الطبيعي في فلسطين: دوام كامل، جزئي، تدريب، ومنح دراسية.'
+      : 'Physiotherapy job openings and opportunities in Palestine — full-time, part-time, internships and training programmes.',
+  });
+}
 
 export default async function JobsPage({ searchParams, params }: PageProps) {
   const { tag, page: pageStr } = await searchParams;
@@ -127,10 +147,12 @@ export default async function JobsPage({ searchParams, params }: PageProps) {
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 min-w-0">
                           {(j.logoUrl || j.imageUrl) && (
-                            <img
+                            <Image
                               src={j.logoUrl || j.imageUrl}
                               alt={j.company}
-                              className="h-9 w-9 rounded-md object-cover shrink-0"
+                              width={36}
+                              height={36}
+                              className="h-9 w-9 shrink-0 rounded-md object-cover"
                             />
                           )}
                           <h3 className="font-semibold truncate min-w-0 group-hover:text-primary transition-colors">

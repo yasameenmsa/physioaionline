@@ -1,8 +1,10 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { connectDB } from '@/lib/db';
 import Job from '@/models/Job';
+import { buildMetadata, normalizeLocale } from '@/lib/seo';
 import { ArrowLeft, ArrowRight, Briefcase, Calendar, MapPin, ExternalLink, Mail } from 'lucide-react';
 
 interface PageProps {
@@ -24,6 +26,40 @@ const typeLabelsAr: Record<string, string> = {
   contract: 'عقد',
   internship: 'تدريب',
 };
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug, locale } = await params;
+  const isAr = normalizeLocale(locale) === 'ar';
+  try {
+    await connectDB();
+    const job = await Job.findOne({ slug, published: true })
+      .select('title description company location imageUrl logoUrl publishedAt updatedAt')
+      .lean();
+    if (job) {
+      const j = job as any;
+      const plain = String(j.description || '').replace(/[#*_>`\[\]()!-]/g, ' ').replace(/\s+/g, ' ').trim();
+      const description = `${j.company ? `${j.company} — ` : ''}${j.location ? `${j.location}. ` : ''}${plain}`.slice(0, 160);
+      return buildMetadata({
+        locale,
+        path: `/jobs/${slug}`,
+        title: `${j.title} | PhysioAI`,
+        description,
+        image: j.logoUrl || j.imageUrl || undefined,
+        type: 'article',
+        publishedTime: j.publishedAt ? new Date(j.publishedAt).toISOString() : undefined,
+        modifiedTime: j.updatedAt ? new Date(j.updatedAt).toISOString() : undefined,
+      });
+    }
+  } catch (error) {
+    console.error('job metadata failed', error);
+  }
+  return buildMetadata({
+    locale,
+    path: `/jobs/${slug}`,
+    title: isAr ? 'وظيفة علاج طبيعي | PhysioAI' : 'Physiotherapy Job | PhysioAI',
+    description: isAr ? 'فرصة عمل في العلاج الطبيعي في فلسطين.' : 'A physiotherapy job opportunity in Palestine.',
+  });
+}
 
 export default async function JobDetailPage({ params }: PageProps) {
   const { slug, locale } = await params;
