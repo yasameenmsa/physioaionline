@@ -145,6 +145,8 @@ jobs:
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
         run: |
           set -euo pipefail
           for name in SSH_HOST SSH_USER; do
@@ -155,7 +157,7 @@ jobs:
           done
 
           sudo apt-get update -qq
-          sudo apt-get install -y -qq sshpass rsync
+          sudo apt-get install -y -qq rsync
 
           install -d -m 700 "$HOME/.ssh"
           cat >> "$HOME/.ssh/config" <<EOF
@@ -168,21 +170,50 @@ jobs:
             ServerAliveInterval 30
             ServerAliveCountMax 6
             ConnectTimeout 15
+            IdentitiesOnly yes
           EOF
+
+          if [ -n "${SSH_PRIVATE_KEY:-}" ]; then
+            # Key auth (preferred). The production server has PasswordAuthentication
+            # disabled for root, so password auth is rejected there.
+            printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/deploy_key"
+            chmod 600 "$HOME/.ssh/deploy_key"
+            cat >> "$HOME/.ssh/config" <<EOF
+            IdentityFile $HOME/.ssh/deploy_key
+            BatchMode yes
+          EOF
+            echo "SSH_AUTH_METHOD=key" >> "$GITHUB_ENV"
+            echo "Using SSH key authentication."
+          elif [ -n "${SSH_PASSWORD:-}" ]; then
+            # Fallback for targets that allow password auth.
+            sudo apt-get install -y -qq sshpass
+            echo "SSH_AUTH_METHOD=password" >> "$GITHUB_ENV"
+            echo "Using SSH password authentication (fallback)."
+          else
+            echo "::error::Neither SSH_PRIVATE_KEY nor SSH_PASSWORD secret is configured"
+            exit 1
+          fi
           chmod 600 "$HOME/.ssh/config"
+
+          # Wrapper so later steps do not care which auth method is active.
+          cat > "$RUNNER_TEMP/ssh-deploy" <<'EOF'
+          #!/usr/bin/env bash
+          if [ "${SSH_AUTH_METHOD:-key}" = "key" ]; then
+            exec ssh deploy-target "$@"
+          fi
+          exec sshpass -e ssh deploy-target "$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/ssh-deploy"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
       - name: Sync source to server
         env:
-          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "${SSHPASS:-}" ]; then
-            echo "::error::SSH_PASSWORD secret is not configured"
-            exit 1
-          fi
 
           # Fail early with a clear message if the server layout is not what we expect.
-          sshpass -e ssh deploy-target "set -euo pipefail
+          ssh-deploy "set -euo pipefail
             test -d '${DEPLOY_PATH}/app' || { echo 'missing ${DEPLOY_PATH}/app'; exit 1; }
             test -f '${DEPLOY_PATH}/docker-compose.yml' || { echo 'missing ${DEPLOY_PATH}/docker-compose.yml'; exit 1; }
             test -f '${DEPLOY_PATH}/prod_secrets.txt' || { echo 'missing ${DEPLOY_PATH}/prod_secrets.txt'; exit 1; }
@@ -191,19 +222,26 @@ jobs:
           # Mirror the pushed commit into app/. Excluded paths cover server-side
           # state that must survive a deploy: uploads (storage/), git metadata,
           # local env files and build caches.
-          sshpass -e rsync -az --delete \
-            --exclude='.git/' \
-            --exclude='node_modules/' \
-            --exclude='.next/' \
-            --exclude='storage/' \
-            --exclude='.env' \
-            --exclude='.env.local' \
-            --exclude='.env.production' \
-            --exclude='.env.development' \
-            --exclude='playwright-report/' \
-            --exclude='test-results/' \
-            --exclude='coverage/' \
+          rsync_args=(
+            -az --delete
+            --exclude='.git/'
+            --exclude='node_modules/'
+            --exclude='.next/'
+            --exclude='storage/'
+            --exclude='.env'
+            --exclude='.env.local'
+            --exclude='.env.production'
+            --exclude='.env.development'
+            --exclude='playwright-report/'
+            --exclude='test-results/'
+            --exclude='coverage/'
             ./ "deploy-target:${DEPLOY_PATH}/app/"
+          )
+          if [ "${SSH_AUTH_METHOD}" = "key" ]; then
+            rsync "${rsync_args[@]}"
+          else
+            SSHPASS="${SSH_PASSWORD:-}" sshpass -e rsync "${rsync_args[@]}"
+          fi
 
       - name: Build and restart on server
         env:
@@ -211,7 +249,7 @@ jobs:
           DEPLOY_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          sshpass -e ssh deploy-target \
+          ssh-deploy \
             "DEPLOY_PATH='${DEPLOY_PATH}' COMPOSE_SERVICE='${COMPOSE_SERVICE}' CONTAINER_NAME='${CONTAINER_NAME}' HEALTH_URL='${HEALTH_URL}' DEPLOY_SHA='${DEPLOY_SHA}' bash -s" <<'REMOTE'
           set -euo pipefail
           cd "$DEPLOY_PATH"
