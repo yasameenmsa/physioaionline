@@ -18,7 +18,9 @@ runs never rebuild/recreate the container on the server at the same time.
 4. Install the NetBird client and join the self-hosted network with `secrets.NETBIRD_SETUP_KEY`
    (peer name `gh-physioaionline-<run_id>-<run_attempt>`).
 5. Wait until the NetBird daemon reports connected, then wait for `<SSH_HOST>:22` to be reachable.
-6. Install `sshpass`/`rsync` on the runner and configure an SSH host alias `deploy-target`.
+6. Install `rsync` on the runner, configure an SSH host alias `deploy-target`, and use key auth
+   when `secrets.SSH_PRIVATE_KEY` is set (the production server disables password auth), falling
+   back to `sshpass` + `secrets.SSH_PASSWORD` only on targets that allow password auth.
 7. Validate the server layout, then mirror the commit into `${DEPLOY_PATH}/app/` with `rsync --delete`
    (excludes `.git/`, `node_modules/`, `.next/`, `storage/`, local `.env` files, and test/build reports).
 8. On the server: `docker compose config -q`, tag the running image as `physioai:rollback`,
@@ -38,7 +40,8 @@ Secrets (Settings → Secrets and variables → Actions → Secrets):
 | `NETBIRD_SETUP_KEY` | Reusable setup key for the self-hosted NetBird network (`network.mosalam.com`) |
 | `SSH_HOST` | Target server (private address reached over NetBird) |
 | `SSH_USER` | SSH user (`root`) |
-| `SSH_PASSWORD` | SSH password |
+| `SSH_PRIVATE_KEY` | Private key of the dedicated `github-actions-deploy@physioaionline` deploy key (public key is in `/root/.ssh/authorized_keys` on the server with `restrict`) |
+| `SSH_PASSWORD` | SSH password — kept as fallback only; the production server has `PasswordAuthentication no` in `/etc/ssh/sshd_config.d/99-hardening.conf`, so key auth is what actually runs |
 
 Variables (Settings → Secrets and variables → Actions → Variables):
 
@@ -105,5 +108,9 @@ docker compose up -d --no-deps --force-recreate physioai
   via `--setup-key-file` rather than argv.
 - SSH host keys are not pinned (`StrictHostKeyChecking no`), matching the requested setup; the
   runner is ephemeral and the connection only travels over the NetBird tunnel.
+- The server only accepts SSH keys for root. The deploy key added to `/root/.ssh/authorized_keys`
+  is restricted (`restrict`) and used exclusively by this workflow. To rotate it: generate a new
+  ed25519 key, replace the `github-actions-deploy@physioaionline` line in
+  `/root/.ssh/authorized_keys`, and update the `SSH_PRIVATE_KEY` secret.
 - The NetBird setup key is reusable/non-expiring. Consider limiting its usage or revoking it if
   the account is ever exposed; `NETBIRD_SETUP_KEY` in GitHub can be rotated without touching code.
